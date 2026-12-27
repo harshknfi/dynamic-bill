@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptimaPhysiocare - Dynamic Medical Bill</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f8fafc;
+            padding: 20px;
+            color: #1a202c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #e2e8f0;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            color: #64748b;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        input,
+        textarea,
+        select {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+        }
+
+        .services-section {
+            margin-top: 30px;
+        }
+
+        .services-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .add-service-btn {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            font-size: 14px;
+        }
+
+        .add-service-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .services-table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .services-table-editable {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .services-table-editable th {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .services-table-editable td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .services-table-editable td input,
+        .services-table-editable td textarea {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .services-table-editable td input:focus,
+        .services-table-editable td textarea:focus {
+            outline: none;
+            border-color: #14b8a6;
+            box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.1);
+        }
+
+        .services-table-editable tr:hover {
+            background: #f8fafc;
+        }
+
+        .remove-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #dc2626;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 5px;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .totals-display {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #a7f3d0;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .total-row.final {
+            border-top: 2px solid #0d9488;
+            padding-top: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #0d9488;
+        }
+
+        .preview-controls {
+            background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%);
+            border: 1.5px solid #99f6e4;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(13, 148, 136, 0.08);
+        }
+
+        .preview-controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-controls-header h3 {
+            color: #0d9488;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .preview-reset-btn {
+            background: white;
+            color: #0d9488;
+            border: 1.5px solid #0d9488;
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preview-reset-btn:hover {
+            background: #0d9488;
+            color: white;
+        }
+
+        .preview-controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px 20px;
+            align-items: end;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-item label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-value-badge {
+            color: #0d9488;
+            font-weight: 700;
+        }
+
+        .control-input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-input-row input[type="range"] {
+            flex: 1;
+            padding: 0;
+            border: none;
+            accent-color: #0d9488;
+            cursor: pointer;
+        }
+
+        .control-input-row input[type="number"],
+        .control-item>input[type="number"] {
+            width: 72px;
+            padding: 6px 8px;
+            border: 1.5px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: center;
+            background: white;
+        }
+
+        .per-page-controls {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #99f6e4;
+        }
+
+        .per-page-controls-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .per-page-summary {
+            font-size: 11px;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .per-page-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .page-row-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: white;
+            border: 1.5px solid #cbd5e0;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .page-row-chip input[type="number"] {
+            width: 56px;
+            padding: 4px 6px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .preview-overflow-warning {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        #bill-pages {
+            --table-font-size: 15px;
+            --table-line-height: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .bill-container {
+            width: 210mm;
+            min-height: 297mm;
+            max-width: 794px;
+            margin: 0 auto;
+            background: white;
+            border: 1px solid #000;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+            justify-content: flex-start;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #2dd4bf 100%);
+            color: white;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .placeholder {
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1px;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .clinic-info h1 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .clinic-info p {
+            font-size: 9px;
+            opacity: 0.95;
+            line-height: 1.3;
+        }
+
+        .bill-info {
+            text-align: right;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .bill-info h2 {
+            font-size: 14px;
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .bill-number {
+            font-size: 9px;
+            opacity: 0.9;
+            line-height: 1.2;
+        }
+
+        .form-section {
+            padding: 12px;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 15px;
+            margin-bottom: 8px;
+        }
+
+        .form-group-preview {
+            margin-bottom: 6px;
+        }
+
+        .form-group-preview.full-width {
+            grid-column: span 2;
+        }
+
+        .form-group-preview label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1px;
+            font-size: 8px;
+        }
+
+        .form-group-preview .value {
+            padding: 2px 0;
+            border-bottom: 1px solid #cbd5e0;
+            min-height: 14px;
+            font-size: 10px;
+            color: #1a202c;
+            font-weight: 500;
+        }
+
+        .services-section-preview {
+            margin-bottom: 20px;
+            /* flex: 0 0 auto; */
+        }
+
+        .services-header-preview {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            border-left: 3px solid #0d9488;
+        }
+
+        .services-header-preview h3 {
+            color: #0d9488;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .services-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-size: 20px;
+
+            border-radius: 10px;
+
+            margin-top: 8px;
+
+            border: 1px solid #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .services-table th {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+            padding: 4px 6px;
+            text-align: left;
+            font-weight: 700;
+            font-size: var(--table-font-size, 15px);
+            line-height: 1.25;
+            border: 1px solid #0d9488;
+        }
+
+        .services-table td {
+            padding: 3px 6px;
+            border: 1px solid #cbd5e0;
+            font-size: var(--table-font-size, 15px);
+            vertical-align: middle;
+            font-weight: 500;
+            line-height: var(--table-line-height, 3);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .services-table th.col-date,
+        .services-table td.col-date,
+        .services-table th.col-sessions,
+        .services-table td.col-sessions {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .services-table th.col-amount,
+        .services-table td.col-amount {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .services-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .totals-section-preview {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .total-row-preview {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+            border-bottom: 1px solid #cbd5e0;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .total-row-preview:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 12px;
+            color: #0d9488;
+            padding-top: 4px;
+            border-top: 2px solid #0d9488;
+            margin-top: 2px;
+        }
+
+        .signature-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .signature-box {
+            text-align: center;
+            padding: 15px 8px 8px;
+            border-radius: 8px;
+            background: #faf9f95f;
+            min-height: 8px;
+            position: relative;
+        }
+
+        .signature-box p {
+            font-weight: 600;
+            color: #b7bac0;
+            font-size: 11px;
+        }
+
+        .footer-note {
+            margin-top: auto;
+            text-align: center;
+            font-size: 7px;
+            color: #4a5568;
+            padding: 6px;
+            background: #f7fafc;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            line-height: 1.2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            flex: 1;
+        }
+
+        .page-indicator {
+            margin-top: 3px;
+            font-size: 7px;
+            font-weight: 600;
+            color: #0d9488;
+        }
+
+        .qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .qr-code {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #000;
+            background: #fff;
+        }
+
+        .qr-text {
+            font-size: 6px;
+            font-family: monospace;
+            color: #000;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                width: 100%;
+                padding: 0;
+            }
+
+            .tabs {
+                flex-direction: column;
+                margin-bottom: 15px;
+            }
+
+            .tab {
+                border-bottom: 1px solid #cbd5e0;
+                padding: 12px;
+                text-align: center;
+            }
+
+            .tab:last-child {
+                border-bottom: none;
+            }
+
+            .tab-content {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .services-section {
+                margin-top: 20px;
+            }
+
+            .services-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch;
+            }
+
+            .add-service-btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .services-table-container {
+                overflow-x: auto;
+            }
+
+            .services-table-editable {
+                min-width: 720px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 12px;
+            }
+
+            /* Preview scaling or scroll */
+            #preview-tab {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            #preview-tab #bill-pages {
+                align-items: flex-start;
+            }
+
+            #preview-tab .bill-container {
+                margin: 0;
+                transform-origin: top left;
+                min-width: 794px;
+            }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                margin: 0;
+                background: white;
+            }
+
+            .container {
+                max-width: none;
+            }
+
+            .tabs,
+            .tab-content:not(.preview-content) {
+                display: none !important;
+            }
+
+            .tab-content.preview-content {
+                display: block !important;
+                padding: 0;
+                margin: 0;
+                box-shadow: none;
+                border-radius: 0;
+                background: white;
+            }
+
+            #bill-pages {
+                display: block;
+                gap: 0;
+            }
+
+            .bill-container {
+                border: none;
+                box-shadow: none;
+                width: 210mm;
+                min-height: 296mm;
+                max-width: none;
+                margin: 0;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .bill-container:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .header,
+            .services-table th,
+            .services-header-preview,
+            .totals-section-preview,
+            .footer-note {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .header {
+                background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #2dd4bf 100%) !important;
+            }
+
+            .action-buttons,
+            .preview-controls {
+                display: none !important;
+            }
+
+            .services-table thead {
+                display: table-header-group;
+            }
+
+            .services-table tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .totals-section-preview,
+            .signature-section,
+            .footer-note {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('patient')">Patient Info</button>
+            <button class="tab" onclick="showTab('services')">Services</button>
+            <button class="tab" onclick="showTab('preview')">Preview & Download</button>
+        </div>
+
+        <!-- Patient Information Tab -->
+        <div class="tab-content active" id="patient-tab">
+            <h2 style="margin-bottom: 20px; color: #0d9488;">Patient Information</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Patient Name *</label>
+                    <input type="text" id="patientName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Age *</label>
+                    <input type="number" id="age" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender *</label>
+                    <select id="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Number *</label>
+                    <input type="tel" id="contactNumber" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Address</label>
+                    <textarea id="address" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Referred By / Dr.</label>
+                    <input type="text" id="referredBy">
+                </div>
+
+                <div class="form-group">
+                    <label>Start Date *</label>
+                    <input type="date" id="startDate" required onchange="handleDateRangeChange()">
+                </div>
+
+                <div class="form-group">
+                    <label>End Date *</label>
+                    <input type="date" id="endDate" required onchange="handleDateRangeChange()">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Chief Complaint</label>
+                    <textarea id="chiefComplaint" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="showTab('services')">Next: Add Services →</button>
+            </div>
+        </div>
+
+        <!-- Services Tab -->
+        <div class="tab-content" id="services-tab">
+            <div class="services-header" style="flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h2 style="color: #0d9488;">Treatment & Services</h2>
+                    <div id="date-range-status" style="font-size: 12px; color: #64748b; margin-top: 4px;"></div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" class="preview-reset-btn" style="padding: 10px 16px; font-size: 13px;"
+                        onclick="generateServicesFromDateRange(true)">⟳ Sync from Start–End Dates</button>
+                    <button class="add-service-btn" onclick="addService()">+ Add Service</button>
+                </div>
+            </div>
+
+            <div class="services-table-container">
+                <table class="services-table-editable">
+                    <thead>
+                        <tr>
+                            <th style="width: 18%">Treatment Date</th>
+                            <th style="width: 10%">Sessions</th>
+                            <th style="width: 40%">Description</th>
+                            <th style="width: 16%">Amount (₹)</th>
+                            <th style="width: 16%">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="services-tbody">
+                        <!-- Services will be added here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="totals-display">
+                <div class="total-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₹ 0</span>
+                </div>
+                <div class="total-row">
+                    <span>Discount:</span>
+                    <span>
+                        <input type="number" id="discount" value="0"
+                            style="width: 100px; border: none; background: transparent; text-align: right;"
+                            onkeyup="calculateTotals()" onchange="calculateTotals()" oninput="calculateTotals()" min="0"
+                            step="0.01">
+                    </span>
+                </div>
+                <div class="total-row final">
+                    <span>Total Amount:</span>
+                    <span id="totalAmount">₹ 0</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="showTab('patient')">← Back to Patient Info</button>
+                <button class="btn btn-primary" onclick="showTab('preview')">Preview & Download →</button>
+            </div>
+        </div>
+
+        <!-- Preview Tab -->
+        <div class="tab-content preview-content" id="preview-tab">
+            <div class="action-buttons" style="margin-bottom: 16px;">
+                <button class="btn btn-secondary" onclick="showTab('services')">← Back to Services</button>
+                <button class="btn btn-primary" onclick="downloadPDF()">📄 Download PDF</button>
+            </div>
+
+            <div class="preview-controls">
+                <div class="preview-controls-header">
+                    <h3>Table &amp; Page Layout Controls</h3>
+                    <button type="button" class="preview-reset-btn" onclick="resetPreviewControls()">Reset
+                        Defaults</button>
+                </div>
+                <div class="preview-controls-grid">
+                    <div class="control-item">
+                        <label for="tableFontSizeInput">
+                            <span>Table Text Size</span>
+                            <span class="control-value-badge" id="tableFontSizeValue">15px</span>
+                        </label>
+                        <div class="control-input-row">
+                            <input type="range" id="tableFontSizeRange" min="7" max="20" step="0.5" value="15"
+                                oninput="setTableFontSize(this.value)">
+                            <input type="number" id="tableFontSizeInput" min="7" max="20" step="0.5" value="15"
+                                oninput="setTableFontSize(this.value)" onchange="setTableFontSize(this.value)">
+                        </div>
+                    </div>
+
+                    <div class="control-item">
+                        <label for="tableLineHeightInput">
+                            <span>Table Line Height</span>
+                            <span class="control-value-badge" id="tableLineHeightValue">3.0</span>
+                        </label>
+                        <div class="control-input-row">
+                            <input type="range" id="tableLineHeightRange" min="1" max="3.5" step="0.1" value="3"
+                                oninput="setTableLineHeight(this.value)">
+                            <input type="number" id="tableLineHeightInput" min="1" max="3.5" step="0.1" value="3"
+                                oninput="setTableLineHeight(this.value)" onchange="setTableLineHeight(this.value)">
+                        </div>
+                    </div>
+
+                    <div class="control-item">
+                        <label for="defaultRowsPerPageInput">
+                            <span>Default Rows / Page</span>
+                            <span class="control-value-badge" id="defaultRowsPerPageValue">10</span>
+                        </label>
+                        <div class="control-input-row">
+                            <input type="number" id="defaultRowsPerPageInput" min="1" max="50" step="1" value="10"
+                                style="width: 100%;" oninput="setDefaultRowsPerPage(this.value)"
+                                onchange="setDefaultRowsPerPage(this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="per-page-controls">
+                    <div class="per-page-controls-title">
+                        <span>Rows on Each Page</span>
+                        <span class="per-page-summary" id="perPageSummary"></span>
+                    </div>
+                    <div class="per-page-list" id="perPageControlsList"></div>
+                </div>
+
+                <div class="preview-overflow-warning" id="previewOverflowWarning"></div>
+            </div>
+
+            <div id="bill-pages"></div>
+        </div>
+    </div>
+
+    <script>
+        let services = [];
+        let billCounter = 1;
+        let tableFontSize = 15;
+        let tableLineHeight = 3;
+        let defaultRowsPerPage = 10;
+        let pageRowOverrides = {}; // { [pageNumber]: rowCount }
+        let lastSyncedRangeKey = '';
+
+        function applyTableTypography() {
+            const billPagesContainer = document.getElementById('bill-pages');
+            if (!billPagesContainer) return;
+            billPagesContainer.style.setProperty('--table-font-size', `${tableFontSize}px`);
+            billPagesContainer.style.setProperty('--table-line-height', String(tableLineHeight));
+            checkPageOverflow();
+        }
+
+        function setTableFontSize(rawValue) {
+            const parsed = parseFloat(rawValue);
+            if (isNaN(parsed)) return;
+            tableFontSize = Math.min(20, Math.max(7, parsed));
+            document.getElementById('tableFontSizeRange').value = tableFontSize;
+            document.getElementById('tableFontSizeInput').value = tableFontSize;
+            document.getElementById('tableFontSizeValue').textContent = `${tableFontSize}px`;
+            applyTableTypography();
+        }
+
+        function setTableLineHeight(rawValue) {
+            const parsed = parseFloat(rawValue);
+            if (isNaN(parsed)) return;
+            tableLineHeight = Math.min(3.5, Math.max(1, Math.round(parsed * 10) / 10));
+            document.getElementById('tableLineHeightRange').value = tableLineHeight;
+            document.getElementById('tableLineHeightInput').value = tableLineHeight;
+            document.getElementById('tableLineHeightValue').textContent = tableLineHeight.toFixed(1);
+            applyTableTypography();
+        }
+
+        function setDefaultRowsPerPage(rawValue) {
+            const parsed = parseInt(rawValue, 10);
+            if (isNaN(parsed) || parsed < 1) return;
+            defaultRowsPerPage = Math.min(50, parsed);
+            document.getElementById('defaultRowsPerPageValue').textContent = String(defaultRowsPerPage);
+            updatePreview();
+        }
+
+        function setRowsForPage(pageNumber, rawValue) {
+            const trimmed = String(rawValue).trim();
+            if (trimmed === '') {
+                delete pageRowOverrides[pageNumber];
+            } else {
+                const parsed = parseInt(trimmed, 10);
+                if (isNaN(parsed) || parsed < 1) return;
+                pageRowOverrides[pageNumber] = Math.min(100, parsed);
+            }
+            updatePreview(pageNumber);
+        }
+
+        function resetPreviewControls() {
+            tableFontSize = 9;
+            tableLineHeight = 1.2;
+            defaultRowsPerPage = 10;
+            pageRowOverrides = {};
+
+            document.getElementById('tableFontSizeRange').value = 9;
+            document.getElementById('tableFontSizeInput').value = 9;
+            document.getElementById('tableFontSizeValue').textContent = '9px';
+
+            document.getElementById('tableLineHeightRange').value = 1.2;
+            document.getElementById('tableLineHeightInput').value = 1.2;
+            document.getElementById('tableLineHeightValue').textContent = '1.2';
+
+            document.getElementById('defaultRowsPerPageInput').value = 10;
+            document.getElementById('defaultRowsPerPageValue').textContent = '10';
+
+            updatePreview();
+        }
+
+        function paginateEntries(entries) {
+            if (entries.length === 0) {
+                return [[]];
+            }
+            const pages = [];
+            let index = 0;
+            let pageNum = 1;
+            const fallback = Math.max(1, parseInt(defaultRowsPerPage, 10) || 10);
+
+            while (index < entries.length) {
+                const override = pageRowOverrides[pageNum];
+                const limit = (override && override >= 1) ? override : fallback;
+                pages.push(entries.slice(index, index + limit));
+                index += limit;
+                pageNum++;
+            }
+            return pages;
+        }
+
+        function renderPerPageControls(pages, totalEntries, focusPageNumber) {
+            const listEl = document.getElementById('perPageControlsList');
+            const summaryEl = document.getElementById('perPageSummary');
+            if (!listEl || !summaryEl) return;
+
+            const totalPages = pages.length;
+            summaryEl.textContent = `Showing ${totalEntries} ${totalEntries === 1 ? 'entry' : 'entries'} across ${totalPages} ${totalPages === 1 ? 'page' : 'pages'}`;
+
+            // Prune overrides for pages that no longer exist
+            Object.keys(pageRowOverrides).forEach(key => {
+                if (parseInt(key, 10) > totalPages) {
+                    delete pageRowOverrides[key];
+                }
+            });
+
+            listEl.innerHTML = pages.map((pageItems, idx) => {
+                const pageNum = idx + 1;
+                const displayVal = pageRowOverrides[pageNum] !== undefined
+                    ? pageRowOverrides[pageNum]
+                    : (pageItems.length || defaultRowsPerPage);
+                return `
+                    <div class="page-row-chip">
+                        <span>Page ${pageNum}:</span>
+                        <input type="number" min="1" max="100" step="1"
+                            data-page="${pageNum}"
+                            value="${displayVal}"
+                            title="Number of treatment rows on Page ${pageNum}"
+                            onchange="setRowsForPage(${pageNum}, this.value)"
+                            oninput="setRowsForPage(${pageNum}, this.value)">
+                    </div>
+                `;
+            }).join('');
+
+            if (focusPageNumber) {
+                const input = listEl.querySelector(`input[data-page="${focusPageNumber}"]`);
+                if (input) {
+                    input.focus();
+                }
+            }
+        }
+
+        function checkPageOverflow() {
+            const warningEl = document.getElementById('previewOverflowWarning');
+            if (!warningEl) return;
+            const maxA4HeightPx = 1125; // ~297mm at 96dpi with tiny rounding buffer
+            const overflowingPages = [];
+            document.querySelectorAll('#bill-pages .bill-container').forEach((pageEl, idx) => {
+                if (pageEl.scrollHeight > maxA4HeightPx) {
+                    overflowingPages.push(`Page ${idx + 1}`);
+                }
+            });
+            if (overflowingPages.length > 0) {
+                warningEl.style.display = 'block';
+                warningEl.textContent = `⚠ ${overflowingPages.join(', ')} exceeds A4 page height. Reduce rows on that page, text size, or line height to prevent clipping or extra blank pages in PDF.`;
+            } else {
+                warningEl.style.display = 'none';
+                warningEl.textContent = '';
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                const [year, month, day] = parts;
+                return `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`;
+            }
+            const dateObj = new Date(dateStr);
+            if (isNaN(dateObj.getTime())) return '';
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const year = dateObj.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function createServiceRowElement(data = {}) {
+            const row = document.createElement('tr');
+            const treatmentDateVal = data.treatmentDate || '';
+            const sessionsVal = data.sessions !== undefined ? data.sessions : '1';
+            const descVal = data.description || '';
+            const amountVal = data.amount !== undefined ? data.amount : '';
+
+            row.innerHTML = `
+                <td><input type="date" class="treatment-date-input" style="text-align: center;"></td>
+                <td><input type="number" class="sessions-input" min="1" style="text-align: center;"></td>
+                <td><textarea class="description-input" rows="2" placeholder="Enter service description" style="resize: vertical;"></textarea></td>
+                <td><input type="number" class="amount-input" min="0" step="0.01" placeholder="0.00" onkeyup="calculateTotals()" onchange="calculateTotals()" oninput="calculateTotals()" style="text-align: right;"></td>
+                <td>
+                    <button class="copy-btn" onclick="copyService(this)">Copy</button>
+                    <button class="remove-btn" onclick="removeService(this)">Remove</button>
+                </td>
+            `;
+
+            row.querySelector('.treatment-date-input').value = treatmentDateVal;
+            row.querySelector('.sessions-input').value = sessionsVal;
+            row.querySelector('.description-input').value = descVal;
+            row.querySelector('.amount-input').value = amountVal;
+
+            return row;
+        }
+
+        function getDateRangeList(startStr, endStr) {
+            const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+            if (!dateRegex.test(startStr) || !dateRegex.test(endStr)) {
+                return { error: 'Please select both a valid Start Date and End Date.' };
+            }
+            const [sy, sm, sd] = startStr.split('-').map(Number);
+            const [ey, em, ed] = endStr.split('-').map(Number);
+            if (sy < 1900 || sy > 2100 || ey < 1900 || ey > 2100) {
+                return { error: 'Please enter valid years between 1900 and 2100.' };
+            }
+            const startUTC = Date.UTC(sy, sm - 1, sd);
+            const endUTC = Date.UTC(ey, em - 1, ed);
+            if (endUTC < startUTC) {
+                return { error: 'End Date must be on or after Start Date.' };
+            }
+            const totalDays = Math.floor((endUTC - startUTC) / 86400000) + 1;
+            const maxDays = 365;
+            if (totalDays > maxDays) {
+                return { error: `Date range is ${totalDays} days (max auto-fill limit is ${maxDays} days).` };
+            }
+
+            const dates = [];
+            const cursor = new Date(startUTC);
+            for (let i = 0; i < totalDays; i++) {
+                const y = cursor.getUTCFullYear();
+                const m = String(cursor.getUTCMonth() + 1).padStart(2, '0');
+                const d = String(cursor.getUTCDate()).padStart(2, '0');
+                dates.push(`${y}-${m}-${d}`);
+                cursor.setUTCDate(cursor.getUTCDate() + 1);
+            }
+            return { dates };
+        }
+
+        function handleDateRangeChange() {
+            generateServicesFromDateRange(false);
+        }
+
+        function generateServicesFromDateRange(forceSync = false) {
+            const startStr = (document.getElementById('startDate').value || '').trim();
+            const endStr = (document.getElementById('endDate').value || '').trim();
+            const statusEl = document.getElementById('date-range-status');
+            const rangeKey = `${startStr}|${endStr}`;
+
+            if (!forceSync && rangeKey === lastSyncedRangeKey) {
+                const resultCheck = getDateRangeList(startStr, endStr);
+                if (statusEl && !resultCheck.error) {
+                    statusEl.style.color = '#64748b';
+                    statusEl.textContent = `Prefilled from ${formatDate(startStr)} to ${formatDate(endStr)} (${resultCheck.dates.length} ${resultCheck.dates.length === 1 ? 'day' : 'days'})`;
+                }
+                return;
+            }
+
+            const result = getDateRangeList(startStr, endStr);
+            if (result.error) {
+                if (statusEl) {
+                    statusEl.style.color = '#b45309';
+                    statusEl.textContent = result.error;
+                }
+                return;
+            }
+
+            const dates = result.dates;
+            const rangeSet = new Set(dates);
+            const tbody = document.getElementById('services-tbody');
+
+            // Preserve existing rows keyed by their treatment date
+            const existingByDate = {};
+            const extraEditedRows = [];
+
+            tbody.querySelectorAll('tr').forEach(row => {
+                const data = {
+                    treatmentDate: (row.querySelector('.treatment-date-input')?.value || '').trim(),
+                    sessions: row.querySelector('.sessions-input')?.value ?? '1',
+                    description: row.querySelector('.description-input')?.value || '',
+                    amount: row.querySelector('.amount-input')?.value || ''
+                };
+                const hasUserData = data.description.trim() !== '' || (parseFloat(data.amount) || 0) > 0;
+
+                if (data.treatmentDate && rangeSet.has(data.treatmentDate)) {
+                    if (!existingByDate[data.treatmentDate]) {
+                        existingByDate[data.treatmentDate] = [];
+                    }
+                    existingByDate[data.treatmentDate].push(data);
+                } else if (hasUserData) {
+                    // Never silently discard rows where the user entered a description or amount
+                    extraEditedRows.push(data);
+                }
+            });
+
+            tbody.innerHTML = '';
+
+            dates.forEach(dateStr => {
+                const existing = existingByDate[dateStr];
+                if (existing && existing.length > 0) {
+                    existing.forEach(item => tbody.appendChild(createServiceRowElement(item)));
+                } else {
+                    tbody.appendChild(createServiceRowElement({
+                        treatmentDate: dateStr,
+                        sessions: '1',
+                        description: '',
+                        amount: ''
+                    }));
+                }
+            });
+
+            extraEditedRows.forEach(item => tbody.appendChild(createServiceRowElement(item)));
+
+            renumberSessions();
+
+            lastSyncedRangeKey = rangeKey;
+            if (statusEl) {
+                statusEl.style.color = '#64748b';
+                const extraNote = extraEditedRows.length > 0
+                    ? ` (kept ${extraEditedRows.length} edited ${extraEditedRows.length === 1 ? 'row' : 'rows'} outside range)`
+                    : '';
+                statusEl.textContent = `Prefilled from ${formatDate(startStr)} to ${formatDate(endStr)} (${dates.length} ${dates.length === 1 ? 'day' : 'days'})${extraNote}`;
+            }
+
+            calculateTotals();
+        }
+
+        function renumberSessions() {
+            const rows = document.querySelectorAll('#services-tbody tr');
+            rows.forEach((row, index) => {
+                const sessionsInput = row.querySelector('.sessions-input');
+                if (sessionsInput) {
+                    sessionsInput.value = String(index + 1);
+                }
+            });
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Show selected tab
+            document.querySelector(`button[onclick="showTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            if (tabName === 'services') {
+                generateServicesFromDateRange(false);
+            } else if (tabName === 'preview') {
+                updatePreview();
+            }
+        }
+
+        function addService() {
+            const tbody = document.getElementById('services-tbody');
+            const row = createServiceRowElement();
+            tbody.appendChild(row);
+
+            renumberSessions();
+            calculateTotals();
+        }
+
+        function removeService(button) {
+            const row = button.closest('tr');
+            row.remove();
+            renumberSessions();
+            calculateTotals();
+        }
+
+        function copyService(button) {
+            const originalRow = button.closest('tr');
+            const tbody = document.getElementById('services-tbody');
+
+            const treatmentDateInput = originalRow.querySelector('.treatment-date-input');
+            const sessionsInput = originalRow.querySelector('.sessions-input');
+            const amountInput = originalRow.querySelector('.amount-input');
+            const descInput = originalRow.querySelector('.description-input');
+
+            const newRow = createServiceRowElement({
+                treatmentDate: treatmentDateInput ? treatmentDateInput.value : '',
+                sessions: sessionsInput ? sessionsInput.value : '1',
+                amount: amountInput ? amountInput.value : '',
+                description: descInput ? descInput.value : ''
+            });
+
+            if (originalRow.nextSibling) {
+                tbody.insertBefore(newRow, originalRow.nextSibling);
+            } else {
+                tbody.appendChild(newRow);
+            }
+
+            renumberSessions();
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            const rows = document.querySelectorAll('#services-tbody tr');
+            let subtotal = 0;
+
+            rows.forEach(row => {
+                const amountInput = row.querySelector('.amount-input') || row.querySelectorAll('input[type="number"]')[1];
+                if (amountInput) {
+                    const amount = parseFloat(amountInput.value) || 0;
+                    subtotal += amount;
+                }
+            });
+
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const total = Math.max(0, subtotal - discount);
+
+            document.getElementById('subtotal').textContent = `₹ ${subtotal.toFixed(2)}`;
+            document.getElementById('totalAmount').textContent = `₹ ${total.toFixed(2)}`;
+
+            console.log('Calculating totals:', { subtotal, discount, total }); // Debug log
+        }
+
+        function buildBillPageHTML({
+            billNo,
+            billDate,
+            patient,
+            items,
+            pageNumber,
+            totalPages,
+            isLastPage,
+            subtotal,
+            discount,
+            total
+        }) {
+            const rowsHTML = items.map(item => `
+                <tr>
+                    <td class="col-date">${escapeHtml(item.treatmentDate)}</td>
+                    <td class="col-sessions">${escapeHtml(item.sessions)}</td>
+                    <td>${escapeHtml(item.description).replace(/\n/g, '<br>')}</td>
+                    <td class="col-amount">₹ ${item.amount.toFixed(2)}</td>
+                </tr>
+            `).join('');
+
+            const billNoId = pageNumber === 1 ? ' id="preview-billNo"' : '';
+            const billDateId = pageNumber === 1 ? ' id="preview-date"' : '';
+
+            const totalsAndSignatureHTML = isLastPage ? `
+                <!-- Totals Section -->
+                <div class="totals-section-preview">
+                    <div class="total-row-preview">
+                        <span>Subtotal:</span>
+                        <span>₹ ${subtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="total-row-preview" style="display: ${discount > 0 ? 'flex' : 'none'};">
+                        <span>Discount:</span>
+                        <span>₹ ${discount.toFixed(2)}</span>
+                    </div>
+                    <div class="total-row-preview">
+                        <span>Total Amount:</span>
+                        <span>₹ ${total.toFixed(2)}</span>
+                    </div>
+                </div>
+
+                <!-- Signature Section -->
+                <div class="signature-section">
+                    <div class="signature-box">
+                        <p>Patient / Guardian Signature</p>
+                    </div>
+                    <div class="signature-box">
+                        <p>Doctor / Therapist Signature</p>
+                    </div>
+                </div>
+            ` : '';
+
+            const patientInfoHTML = pageNumber === 1 ? `
+                        <!-- Patient Information -->
+                        <div class="patient-info">
+                            <div class="form-group-preview">
+                                <label>Patient Name</label>
+                                <div class="value">${escapeHtml(patient.patientName)}</div>
+                            </div>
+
+                            <div class="form-group-preview">
+                                <label>Age</label>
+                                <div class="value">${escapeHtml(patient.age)}</div>
+                            </div>
+
+                            <div class="form-group-preview">
+                                <label>Gender</label>
+                                <div class="value">${escapeHtml(patient.gender)}</div>
+                            </div>
+
+                            <div class="form-group-preview">
+                                <label>Contact Number</label>
+                                <div class="value">${escapeHtml(patient.contactNumber)}</div>
+                            </div>
+
+                            <div class="form-group-preview full-width">
+                                <label>Address</label>
+                                <div class="value">${escapeHtml(patient.address)}</div>
+                            </div>
+
+                            <div class="form-group-preview full-width">
+                                <label>Referred By / Dr.</label>
+                                <div class="value">${escapeHtml(patient.referredBy)}</div>
+                            </div>
+
+                            <div class="form-group-preview">
+                                <label>Start Date</label>
+                                <div class="value">${escapeHtml(patient.startDate)}</div>
+                            </div>
+
+                            <div class="form-group-preview">
+                                <label>End Date</label>
+                                <div class="value">${escapeHtml(patient.endDate)}</div>
+                            </div>
+
+                            <div class="form-group-preview full-width">
+                                <label>Chief Complaint</label>
+                                <div class="value">${escapeHtml(patient.chiefComplaint)}</div>
+                            </div>
+                        </div>
+            ` : '';
+
+            return `
+                <div class="bill-container">
+                    <!-- Header Section -->
+                    <div class="header">
+                        <div class="logo-section">
+                            <div class="logo">O+</div>
+                            <div class="clinic-info">
+                                <h1>OptimaPhysiocare</h1>
+                                <p>Expert Physiotherapy Services<br>
+                                    Delhi NCR & Haryana<br>
+                                    Phone: +91-8447646815<br>
+                                    Email: nikhilkapoor9540@gmail.com<br>
+                                    Website: www.optimaphysiocare.in</p>
+                            </div>
+                        </div>
+                        <div class="bill-info">
+                            <h2>MEDICAL BILL</h2>
+                            <div class="bill-number">
+                                Bill No: <span${billNoId} class="placeholder preview-billNo">${escapeHtml(billNo)}</span><br><br>
+                                Bill Date: <span${billDateId} class="placeholder preview-date">${escapeHtml(billDate)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Section -->
+                    <div class="form-section">
+                        ${patientInfoHTML}
+
+                        <!-- Services Section -->
+                        <div class="services-section-preview">
+                            <div class="services-header-preview">
+                                <h3>Treatment & Services</h3>
+                            </div>
+
+                            <table class="services-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-date" style="width: 16%">Treatment Date</th>
+                                        <th class="col-sessions" style="width: 10%">Sessions</th>
+                                        <th style="width: 54%">Description</th>
+                                        <th class="col-amount" style="width: 20%">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHTML}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        ${totalsAndSignatureHTML}
+
+                        <!-- Footer Note -->
+                        <div class="footer-note">
+                            <div class="footer-text">
+                                <strong>Note:</strong> Please retain this bill for your records and future reference.<br>
+                                For any queries, please contact us at +91-8447646815 or email nikhilkapoor9540@gmail.com<br>
+                                <strong>OptimaPhysiocare</strong> - Your Health, Our Priority
+                                <div class="page-indicator">Page ${pageNumber} of ${totalPages}</div>
+                            </div>
+                            <div class="qr-section">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=40x40&data=https://optimaphysiocare.in"
+                                    alt="QR Code for optimaphysiocare.in" class="qr-code">
+                                <div class="qr-text">SCAN</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updatePreview(focusPageNumber) {
+            // Preserve bill info placeholders or any existing values
+            const existingBillNo = document.getElementById('preview-billNo');
+            const existingBillDate = document.getElementById('preview-date');
+            const billNo = (existingBillNo && existingBillNo.textContent) || '__________';
+            const billDate = (existingBillDate && existingBillDate.textContent) || '__________';
+
+            // Collect patient information
+            const patient = {
+                patientName: document.getElementById('patientName').value || '',
+                age: document.getElementById('age').value || '',
+                gender: document.getElementById('gender').value || '',
+                contactNumber: document.getElementById('contactNumber').value || '',
+                address: document.getElementById('address').value || '',
+                referredBy: document.getElementById('referredBy').value || '',
+                startDate: formatDate(document.getElementById('startDate').value || ''),
+                endDate: formatDate(document.getElementById('endDate').value || ''),
+                chiefComplaint: document.getElementById('chiefComplaint').value || ''
+            };
+
+            // Collect valid service entries
+            const serviceRows = document.querySelectorAll('#services-tbody tr');
+            const validEntries = [];
+
+            serviceRows.forEach(row => {
+                const treatmentDateInput = row.querySelector('.treatment-date-input');
+                const sessionsInput = row.querySelector('.sessions-input');
+                const amountInput = row.querySelector('.amount-input');
+                const descriptionTextarea = row.querySelector('.description-input');
+
+                if (amountInput) {
+                    const treatmentDate = formatDate(treatmentDateInput ? treatmentDateInput.value : '');
+                    const description = descriptionTextarea ? (descriptionTextarea.value || '') : '';
+                    const sessions = sessionsInput ? (sessionsInput.value || '1') : '1';
+                    const amount = parseFloat(amountInput.value) || 0;
+
+                    if (description.trim() || amount > 0) {
+                        validEntries.push({
+                            treatmentDate,
+                            sessions,
+                            description,
+                            amount
+                        });
+                    }
+                }
+            });
+
+            // Calculate totals
+            const subtotal = parseFloat(document.getElementById('subtotal').textContent.replace('₹ ', '')) || 0;
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const total = Math.max(0, subtotal - discount);
+
+            // Paginate entries (default 10 per page, customizable per page, always at least 1 page)
+            const pages = paginateEntries(validEntries);
+            const totalPages = pages.length;
+            const billPagesContainer = document.getElementById('bill-pages');
+            let pagesHTML = '';
+
+            pages.forEach((pageItems, pageIndex) => {
+                pagesHTML += buildBillPageHTML({
+                    billNo,
+                    billDate,
+                    patient,
+                    items: pageItems,
+                    pageNumber: pageIndex + 1,
+                    totalPages,
+                    isLastPage: pageIndex === totalPages - 1,
+                    subtotal,
+                    discount,
+                    total
+                });
+            });
+
+            billPagesContainer.innerHTML = pagesHTML;
+            renderPerPageControls(pages, validEntries.length, focusPageNumber);
+            applyTableTypography();
+        }
+
+        function downloadPDF() {
+            updatePreview();
+            const patientName = document.getElementById('patientName').value || 'Patient';
+            const billNoEl = document.getElementById('preview-billNo');
+            const billNo = billNoEl ? billNoEl.textContent : '__________';
+            document.title = `OptimaPhysiocare-${billNo}-${patientName.replace(/\s+/g, '-')}`;
+
+            window.print();
+
+            // Increment bill counter for next bill
+            billCounter++;
+        }
+
+        // Initialize default dates and prefilled service list
+        document.addEventListener('DOMContentLoaded', function () {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').value = today;
+            document.getElementById('endDate').value = today;
+            generateServicesFromDateRange(true);
+        });
+    </script>
+
+</body>
+
+</html>
